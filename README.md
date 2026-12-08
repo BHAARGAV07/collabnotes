@@ -1,35 +1,59 @@
-# CollabNotes
+<div align="center">
 
-CollabNotes is a production-oriented collaborative note-taking and knowledge-management application. It is being built phase by phase with a React frontend, a Java/Spring Boot backend, and Supabase PostgreSQL.
+# 📝 CollabNotes
 
-Phase 1 provides the project foundation, a backend health API, frontend-backend communication, and environment-based database configuration. Later phases will add authentication, workspaces, nested pages, rich-text editing, and CRDT-based real-time collaboration.
+**A production-oriented collaborative note-taking and knowledge-management application**
 
-## Technology stack
+![Java](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
-- Frontend: React, Vite, JavaScript, Tailwind CSS, React Router, Axios
-- Backend: Java 25, Spring Boot 3.5.16, Maven, Spring Web, Spring Data JPA, Validation
-- Database: Supabase-managed PostgreSQL through the Spring Boot backend
-- Future communication: WebSockets and Yjs, beginning in later phases
+![Phase](https://img.shields.io/badge/Phase_1-Foundation_verified-success?style=flat-square)
 
-Spring Boot 3.5.16 is used because its official system requirements support Java through version 25.
+[Architecture](#-architecture) • [Quick Start](#-quick-start) • [API](#-api-health-checks) • [Roadmap](#-roadmap)
 
-## Architecture
+</div>
 
-```text
-React + Vite
-     |
-     | HTTP / JSON
-     v
-Spring Boot REST API
-     |
-     | Spring Data JPA / PostgreSQL JDBC
-     v
-Supabase PostgreSQL
+---
+
+## ✨ Overview
+
+CollabNotes is being built phase by phase with a **React** frontend, a **Java / Spring Boot** backend and **Supabase PostgreSQL**.
+
+| ✅ Available now (Phase 1) | 🔜 Coming in later phases |
+|---|---|
+| Project foundation | Authentication |
+| Backend health API | Workspaces |
+| Frontend–backend communication | Nested pages and rich-text editing |
+| Environment-based database configuration | CRDT-based real-time collaboration |
+
+## 🧰 Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React, Vite, JavaScript, Tailwind CSS, React Router, Axios |
+| **Backend** | Java 25, Spring Boot 3.5.16, Maven, Spring Web, Spring Data JPA, Validation |
+| **Database** | Supabase-managed PostgreSQL, accessed through the Spring Boot backend |
+| **Planned** | WebSockets and Yjs |
+
+> [!NOTE]
+> Spring Boot 3.5.16 is used because its official system requirements support Java through version 25.
+
+## 🏗 Architecture
+
+```mermaid
+flowchart TD
+    A["⚛️ React + Vite"] -->|HTTP / JSON| B["🍃 Spring Boot REST API"]
+    B -->|Spring Data JPA / PostgreSQL JDBC| C[("🐘 Supabase PostgreSQL")]
 ```
 
-The frontend does not connect directly to Supabase and never receives database credentials. The Spring Boot application remains the central backend for future REST and WebSocket functionality.
+> [!IMPORTANT]
+> The frontend never connects directly to Supabase and never receives database credentials. Spring Boot remains the central backend for future REST and WebSocket functionality.
 
-## Repository structure
+<details>
+<summary><b>📁 Repository structure</b></summary>
 
 ```text
 collabnotes/
@@ -59,21 +83,28 @@ collabnotes/
 └── README.md
 ```
 
-## Prerequisites
+</details>
+
+## 🚀 Quick Start
+
+### Prerequisites
 
 - Java 25 JDK
 - Maven 3.6.3 or later
-- Node.js 20 or later and npm
+- Node.js 20 or later, with npm
 - A Supabase project for database verification, or a local PostgreSQL instance
 - Git
 
-## Environment variables
+### 1. Configure the environment
 
-Backend configuration is read from the process environment. For local convenience, copy `backend/.env.example` to `backend/.env`; Spring Boot imports it when running from the backend directory. The file is ignored by Git.
+The backend reads configuration from the process environment. For local convenience, copy the template. Spring Boot imports it when run from the `backend` directory.
 
-Required database variables:
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
 
 ```env
+# Required (backend)
 DB_HOST=your-project.pooler.supabase.com
 DB_PORT=5432
 DB_NAME=postgres
@@ -82,15 +113,18 @@ DB_PASSWORD=replace-with-your-password
 DB_SSL_MODE=require
 ```
 
-Optional variables are `SERVER_PORT` and `FRONTEND_ORIGIN`. The frontend uses:
+Optional backend variables: `SERVER_PORT` and `FRONTEND_ORIGIN`.
+
+The frontend uses:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api/v1
 ```
 
-Never commit `.env` files or real credentials. Keep `.env.example` files committed as templates.
+> [!CAUTION]
+> Never commit `.env` files or real credentials. Keep `.env.example` files committed as templates. `backend/.env` is ignored by Git.
 
-## Run locally
+### 2. Start the backend
 
 From the repository root:
 
@@ -98,6 +132,8 @@ From the repository root:
 cd backend
 mvn spring-boot:run
 ```
+
+### 3. Start the frontend
 
 In a second terminal:
 
@@ -107,15 +143,16 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Open **http://localhost:5173** 🎉
 
-## API health checks
+## 🩺 API Health Checks
 
-```http
-GET http://localhost:8080/api/v1/health
-```
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/v1/health` | Application status, available even without database credentials |
+| `GET` | `/api/v1/health/database` | `200` if PostgreSQL is reachable, otherwise `503` |
 
-Expected response:
+`GET http://localhost:8080/api/v1/health`
 
 ```json
 {
@@ -125,11 +162,7 @@ Expected response:
 }
 ```
 
-The database check is available at `GET /api/v1/health/database`. It returns `200` when PostgreSQL is reachable and `503` otherwise. The application health endpoint remains available when database credentials have not yet been configured.
-
-Phase 1 has been locally verified: the Maven backend build and tests pass on Java 25, the frontend production build passes, CORS is configured for Vite, and the Supabase PostgreSQL health check returns `UP` with the configured environment values.
-
-## Verification commands
+## 🧪 Verification
 
 ```powershell
 cd backend
@@ -140,17 +173,25 @@ npm install
 npm run build
 ```
 
-## Development roadmap
+**Phase 1 has been locally verified:**
 
-1. Foundation and project setup — current phase
-2. Authentication and user management
-3. Workspace management
-4. Nested pages and rich-text editor
-5. Real-time collaborative editing with Yjs
-6. Presence and collaboration experience
-7. Sharing, permissions, and security
-8. Testing, deployment, and final documentation
+- [x] Maven backend build and tests pass on Java 25
+- [x] Frontend production build passes
+- [x] CORS is configured for Vite
+- [x] Supabase PostgreSQL health check returns `UP` with the configured environment values
 
-## Phase 1 scope boundary
+## 🗺 Roadmap
 
-Phase 1 intentionally does not implement Spring Security, JWT, users, workspaces, pages, Tiptap, WebSockets, Yjs, presence, sharing, or permissions.
+| Phase | Milestone | Status |
+|:---:|---|:---:|
+| 1 | Foundation and project setup | 🟢 Current |
+| 2 | Authentication and user management | ⚪ Planned |
+| 3 | Workspace management | ⚪ Planned |
+| 4 | Nested pages and rich-text editor | ⚪ Planned |
+| 5 | Real-time collaborative editing with Yjs | ⚪ Planned |
+| 6 | Presence and collaboration experience | ⚪ Planned |
+| 7 | Sharing, permissions and security | ⚪ Planned |
+| 8 | Testing, deployment and final documentation | ⚪ Planned |
+
+> [!NOTE]
+> **Phase 1 scope boundary:** Spring Security, JWT, users, workspaces, pages, Tiptap, WebSockets, Yjs, presence, sharing and permissions are intentionally not implemented yet.
