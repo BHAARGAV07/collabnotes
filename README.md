@@ -12,7 +12,7 @@ Phase 1 provides the project foundation. Phase 2 adds database-backed user regis
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
-![Phase](https://img.shields.io/badge/Phase_2_Authentication_in_progress-yellow?style=flat-square)
+![Phase](https://img.shields.io/badge/Phase_3_Workspaces_in_progress-yellow?style=flat-square)
 
 [Architecture](#-architecture) • [Quick Start](#-quick-start) • [API](#-api-health-checks) • [Roadmap](#-roadmap)
 
@@ -24,13 +24,14 @@ Phase 1 provides the project foundation. Phase 2 adds database-backed user regis
 
 CollabNotes is being built phase by phase with a **React** frontend, a **Java / Spring Boot** backend and **Supabase PostgreSQL**.
 
-| ✅ Available now (Phases 1–2) | 🔜 Coming in later phases |
+| ✅ Available now (Phases 1–3) | 🔜 Coming in later phases |
 |---|---|
 | Project foundation | Authentication |
 | Backend health API | Workspaces |
 | Frontend–backend communication | Nested pages and rich-text editing |
 | Environment-based database configuration | CRDT-based real-time collaboration |
 | User authentication and protected dashboard | Workspaces and nested pages |
+| Workspace management and membership roles | Rich-text editing and collaboration |
 
 ## 🧰 Tech Stack
 
@@ -203,7 +204,7 @@ npm install
 npm run build
 ```
 
-**Phase 2 has been locally verified:**
+**Phase 3 has been locally verified:**
 
 - [x] Maven backend build and tests pass on Java 25
 - [x] Frontend production build passes
@@ -211,14 +212,17 @@ npm run build
 - [x] Supabase PostgreSQL health check returns `UP` with the configured environment values
 - [x] Flyway authentication migration applied successfully
 - [x] JWT and refresh-token service tests pass
+- [x] Workspace migration applied and Hibernate entity validation passes
+- [x] Workspace authorization and membership service tests pass
+- [x] Frontend workspace build passes
 
 ## 🗺 Roadmap
 
 | Phase | Milestone | Status |
 |:---:|---|:---:|
 | 1 | Foundation and project setup | ✅ Complete |
-| 2 | Authentication and user management | 🟢 Current |
-| 3 | Workspace management | ⚪ Planned |
+| 2 | Authentication and user management | ✅ Complete |
+| 3 | Workspace management | 🟢 Current |
 | 4 | Nested pages and rich-text editor | ⚪ Planned |
 | 5 | Real-time collaborative editing with Yjs | ⚪ Planned |
 | 6 | Presence and collaboration experience | ⚪ Planned |
@@ -228,3 +232,7 @@ npm run build
 ## Phase 2 scope boundary
 
 Phase 2 intentionally does not implement workspaces, workspace roles, pages, Tiptap, WebSockets, Yjs, presence, sharing links, or document permissions.
+
+## Phase 3 scope boundary
+
+Phase 3 intentionally does not implement nested pages, rich-text editing, Tiptap, WebSockets, Yjs, live cursors, presence, public sharing links, email invitation delivery, or ownership transfer.
