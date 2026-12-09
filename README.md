@@ -4,13 +4,15 @@
 
 **A production-oriented collaborative note-taking and knowledge-management application**
 
+Phase 1 provides the project foundation. Phase 2 adds database-backed user registration, BCrypt password hashing, JWT access tokens, HTTP-only refresh-token cookies, token rotation, logout, and protected frontend routing. Later phases will add workspaces, nested pages, rich-text editing, and CRDT-based real-time collaboration.
+
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
-![Phase](https://img.shields.io/badge/Phase_1-Foundation_verified-success?style=flat-square)
+![Phase](https://img.shields.io/badge/Phase_2_Authentication_in_progress-yellow?style=flat-square)
 
 [Architecture](#-architecture) • [Quick Start](#-quick-start) • [API](#-api-health-checks) • [Roadmap](#-roadmap)
 
@@ -22,19 +24,20 @@
 
 CollabNotes is being built phase by phase with a **React** frontend, a **Java / Spring Boot** backend and **Supabase PostgreSQL**.
 
-| ✅ Available now (Phase 1) | 🔜 Coming in later phases |
+| ✅ Available now (Phases 1–2) | 🔜 Coming in later phases |
 |---|---|
 | Project foundation | Authentication |
 | Backend health API | Workspaces |
 | Frontend–backend communication | Nested pages and rich-text editing |
 | Environment-based database configuration | CRDT-based real-time collaboration |
+| User authentication and protected dashboard | Workspaces and nested pages |
 
 ## 🧰 Tech Stack
 
 | Layer | Technologies |
 |---|---|
 | **Frontend** | React, Vite, JavaScript, Tailwind CSS, React Router, Axios |
-| **Backend** | Java 25, Spring Boot 3.5.16, Maven, Spring Web, Spring Data JPA, Validation |
+| **Backend** | Java 25, Spring Boot 3.5.16, Maven, Spring Web, Spring Data JPA, Spring Security, OAuth2 Resource Server/Jose, Flyway, Validation |
 | **Database** | Supabase-managed PostgreSQL, accessed through the Spring Boot backend |
 | **Planned** | WebSockets and Yjs |
 
@@ -77,7 +80,8 @@ collabnotes/
 │   │   ├── exception/
 │   │   └── CollabNotesApplication.java
 │   └── src/main/resources/application.yml
-├── database/migrations/
+├── database/migrations/       # Reserved for shared database assets
+├── backend/src/main/resources/db/migration/ # Flyway application migrations
 ├── docs/
 ├── .gitignore
 └── README.md
@@ -124,6 +128,18 @@ VITE_API_BASE_URL=http://localhost:8080/api/v1
 > [!CAUTION]
 > Never commit `.env` files or real credentials. Keep `.env.example` files committed as templates. `backend/.env` is ignored by Git.
 
+Phase 2 also requires these backend values:
+
+```env
+JWT_SECRET=replace-with-a-long-random-secret-at-least-32-bytes
+JWT_ISSUER=collabnotes
+JWT_ACCESS_TOKEN_EXPIRATION=900
+JWT_REFRESH_TOKEN_EXPIRATION=604800
+COOKIE_SECURE=false
+```
+
+`JWT_SECRET` must be at least 32 bytes. `COOKIE_SECURE=false` is for local HTTP development only; enable it when serving the application over HTTPS.
+
 ### 2. Start the backend
 
 From the repository root:
@@ -162,6 +178,20 @@ Open **http://localhost:5173** 🎉
 }
 ```
 
+The database check is available at `GET /api/v1/health/database`. It returns `200` when PostgreSQL is reachable and `503` otherwise. The application health endpoint remains available when database credentials have not yet been configured.
+
+## Authentication API
+
+- `POST /api/v1/auth/register` creates a user and returns a safe profile.
+- `POST /api/v1/auth/login` returns a short-lived access token and sets an HTTP-only refresh cookie.
+- `POST /api/v1/auth/refresh` rotates the refresh cookie and returns a new access token.
+- `POST /api/v1/auth/logout` revokes the refresh token and clears the cookie.
+- `GET /api/v1/users/me` returns the authenticated profile and requires `Authorization: Bearer <access-token>`.
+
+The browser keeps the access token in React memory only. It cannot read the refresh token. See [docs/phase-2-authentication.md](docs/phase-2-authentication.md) for the security model and testing details.
+
+Phase 1 has been locally verified: the Maven backend build and tests pass on Java 25, the frontend production build passes, CORS is configured for Vite, and the Supabase PostgreSQL health check returns `UP` with the configured environment values.
+
 ## 🧪 Verification
 
 ```powershell
@@ -173,19 +203,21 @@ npm install
 npm run build
 ```
 
-**Phase 1 has been locally verified:**
+**Phase 2 has been locally verified:**
 
 - [x] Maven backend build and tests pass on Java 25
 - [x] Frontend production build passes
 - [x] CORS is configured for Vite
 - [x] Supabase PostgreSQL health check returns `UP` with the configured environment values
+- [x] Flyway authentication migration applied successfully
+- [x] JWT and refresh-token service tests pass
 
 ## 🗺 Roadmap
 
 | Phase | Milestone | Status |
 |:---:|---|:---:|
-| 1 | Foundation and project setup | 🟢 Current |
-| 2 | Authentication and user management | ⚪ Planned |
+| 1 | Foundation and project setup | ✅ Complete |
+| 2 | Authentication and user management | 🟢 Current |
 | 3 | Workspace management | ⚪ Planned |
 | 4 | Nested pages and rich-text editor | ⚪ Planned |
 | 5 | Real-time collaborative editing with Yjs | ⚪ Planned |
@@ -193,5 +225,6 @@ npm run build
 | 7 | Sharing, permissions and security | ⚪ Planned |
 | 8 | Testing, deployment and final documentation | ⚪ Planned |
 
-> [!NOTE]
-> **Phase 1 scope boundary:** Spring Security, JWT, users, workspaces, pages, Tiptap, WebSockets, Yjs, presence, sharing and permissions are intentionally not implemented yet.
+## Phase 2 scope boundary
+
+Phase 2 intentionally does not implement workspaces, workspace roles, pages, Tiptap, WebSockets, Yjs, presence, sharing links, or document permissions.

@@ -1,0 +1,10 @@
+app:
+  auth:
+    jwt-secret: test-only-secret-that-is-at-least-32-bytes-long
+    jwt-issuer: collabnotes-test
+    access-token-expiration: 900
+    refresh-token-expiration: 604800
+    cookie-secure: false
+spring:
+  flyway:
+    enabled: false
