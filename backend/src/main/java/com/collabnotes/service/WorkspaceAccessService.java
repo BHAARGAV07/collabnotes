@@ -39,4 +39,24 @@ public class WorkspaceAccessService {
         }
         return membership;
     }
+
+    public WorkspaceMember requireEditor(UUID workspaceId, UUID userId) {
+        WorkspaceMember membership = requireMembership(workspaceId, userId);
+        if (membership.getRole() == WorkspaceRole.VIEWER) {
+            throw new ForbiddenException("Viewers cannot modify workspace pages");
+        }
+        return membership;
+    }
+
+    /** Acquires the workspace write lock before a hierarchy mutation. */
+    public WorkspaceMember requireEditorForMutation(UUID workspaceId, UUID userId) {
+        Workspace workspace = workspaceRepository.findByIdForUpdate(workspaceId)
+                .orElseThrow(() -> new NotFoundException("Workspace not found"));
+        WorkspaceMember membership = memberRepository.findByWorkspaceIdAndUserId(workspace.getId(), userId)
+                .orElseThrow(() -> new ForbiddenException("You are not a member of this workspace"));
+        if (membership.getRole() == WorkspaceRole.VIEWER) {
+            throw new ForbiddenException("Viewers cannot modify workspace pages");
+        }
+        return membership;
+    }
 }

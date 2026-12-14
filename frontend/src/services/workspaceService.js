@@ -10,3 +10,11 @@ export const addMember = (workspaceId, payload) => api.post(`/workspaces/${works
 export const updateMemberRole = (workspaceId, memberId, payload) => api.patch(`/workspaces/${workspaceId}/members/${memberId}`, payload);
 export const removeMember = (workspaceId, memberId) => api.delete(`/workspaces/${workspaceId}/members/${memberId}`);
 export const leaveWorkspace = (workspaceId) => api.delete(`/workspaces/${workspaceId}/members/me`);
+export const listPages = (workspaceId) => api.get(`/workspaces/${workspaceId}/pages`);
+export const getPage = (workspaceId, pageId) => api.get(`/workspaces/${workspaceId}/pages/${pageId}`);
+export const createRootPage = (workspaceId, payload = {}) => api.post(`/workspaces/${workspaceId}/pages`, payload);
+export const createChildPage = (workspaceId, parentId, payload = {}) => api.post(`/workspaces/${workspaceId}/pages/${parentId}/children`, payload);
+export const renamePage = (workspaceId, pageId, payload) => api.patch(`/workspaces/${workspaceId}/pages/${pageId}`, payload);
+export const movePage = (workspaceId, pageId, payload) => api.patch(`/workspaces/${workspaceId}/pages/${pageId}/move`, payload);
+export const deletePage = (workspaceId, pageId) => api.delete(`/workspaces/${workspaceId}/pages/${pageId}`);
+export const updatePageContent = (workspaceId, pageId, payload) => api.put(`/workspaces/${workspaceId}/pages/${pageId}/content`, payload);
